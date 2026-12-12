@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Personal Assistant</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#991b1b">
 </head>
 <body>
   <header class="app-header">
@@ -20,6 +23,22 @@
     <button class="tab-btn" data-tab="tasks">Tasks</button>
   </nav>
 
+  <section class="card voice-card">
+  <div class="voice-header">
+    <h2>Smart Voice Command</h2>
+    <select id="voiceLang" aria-label="Voice Language">
+      <option value="en-US">English (en-US)</option>
+      <option value="my-MM">မြန်မာ (my-MM)</option>
+    </select>
+  </div>
+
+  <div class="voice-controls">
+    <button type="button" id="voiceBtn" class="btn-primary">🎤 စပြောမည်</button>
+    <span id="voiceStatus" class="voice-status">အသင့်ရှိပါသည်</span>
+  </div>
+
+  <p id="transcriptBox" class="transcript-box">ပြောလိုက်တဲ့ စာသား ဒီမှာ ပေါ်လာပါမည်...</p>
+</section>
   <main class="container">
     <!-- 1. TRANSLATE TAB -->
     <section id="translate" class="tab-content active">
