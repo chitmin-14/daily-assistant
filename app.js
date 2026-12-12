@@ -193,10 +193,15 @@ function bindManualForms() {
   }
 
   const exportBtn = document.getElementById("exportJsonBtn");
-  if (exportBtn) {
+ if (exportBtn) {
     exportBtn.addEventListener("click", () => {
       const payload = JSON.stringify({ finance: financeItems, tasks: taskItems }, null, 2);
       const blob = new Blob([payload], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-    };
+      a.href = url;
+      a.download = "daily-assistant-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
