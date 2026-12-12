@@ -206,3 +206,10 @@ function bindManualForms() {
     });
   }
 }
+document.addEventListener("DOMContentLoaded", () => {
+  initApiKeyField();
+  bindTabEvents();
+  bindManualForms();
+  renderFinance();
+  renderTasks();
+});
