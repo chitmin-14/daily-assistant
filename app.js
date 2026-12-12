@@ -199,3 +199,4 @@ function bindManualForms() {
       const blob = new Blob([payload], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+    }
