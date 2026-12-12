@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Personal Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Daily Assistant</h1>
+    <div class="header-actions">
+      <button id="exportBtn" class="btn-outline" title="Backup Data">Export JSON</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="translate">Translate</button>
+    <button class="tab-btn" data-tab="finance">Finance</button>
+    <button class="tab-btn" data-tab="tasks">Tasks</button>
+  </nav>
+
+  <main class="container">
+    <!-- 1. TRANSLATE TAB -->
+    <section id="translate" class="tab-content active">
+      <div class="card">
+        <h2>English Translator & Helper</h2>
+        <div class="form-group">
+          <label for="apiKeyInput">Gemini API Key (AI ဘာသာပြန်ရန်):</label>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        </div>
+        <div class="form-group">
+          <label for="sourceText">English စာသား ရိုက်ထည့်ပါ:</label>
+          <textarea id="sourceText" rows="4" placeholder="ဥပမာ - Please verify the insulation resistance before energizing the busbar."></textarea>
+        </div>
+        <button id="translateBtn" class="btn-primary">မြန်မာလို ဘာသာပြန်မည်</button>
+        <div id="translateResult" class="result-box">ရလဒ် ဤနေရာတွင် ပေါ်လာပါမည်...</div>
+      </div>
+    </section>
+
+    <!-- 2. FINANCE TAB -->
+    <section id="finance" class="tab-content">
+      <div class="summary-grid">
+        <div class="summary-card income">
+          <span>စုစုပေါင်း ဝင်ငွေ</span>
+          <strong id="totalIncome">0</strong>
+        </div>
+        <div class="summary-card outcome">
+          <span>စုစုပေါင်း ထွက်ငွေ</span>
+          <strong id="totalOutcome">0</strong>
+        </div>
+        <div class="summary-card balance">
+          <span>လက်ကျန်ငွေ</span>
+          <strong id="netBalance">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ငွေစာရင်း အသစ်ထည့်ရန်</h2>
+        <form id="financeForm" class="inline-form">
+          <select id="txType" required>
+            <option value="outcome">ထွက်ငွေ (Outcome)</option>
+            <option value="income">ဝင်ငွေ (Income)</option>
+          </select>
+          <input type="text" id="txCategory" placeholder="အမျိုးအစား (ဥပမာ - စားစရိတ်)" required />
+          <input type="number" id="txAmount" placeholder="ပမာဏ" min="1" required />
+          <input type="text" id="txNote" placeholder="မှတ်ချက် (Optional)" />
+          <button type="submit" class="btn-primary">ထည့်မည်</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>မှတ်တမ်းများ</h2>
+        <ul id="financeList" class="item-list"></ul>
+      </div>
+    </section>
+
+    <!-- 3. TASKS TAB -->
+    <section id="tasks" class="tab-content">
+      <div class="card">
+        <h2>လုပ်ငန်းတာဝန် အသစ်ထည့်ရန်</h2>
+        <form id="taskForm" class="inline-form">
+          <input type="text" id="taskTitle" placeholder="လုပ်ရမည့်အလုပ် ရေးပါ..." required />
+          <select id="taskPriority">
+            <option value="Normal">ပုံမှန် (Normal)</option>
+            <option value="High">အရေးကြီး (High)</option>
+          </select>
+          <button type="submit" class="btn-primary">ထည့်မည်</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <h2>အလုပ်စာရင်း</h2>
+          <span id="taskStats" class="badge">ပြီးစီး: 0 / 0</span>
+        </div>
+        <ul id="taskList" class="item-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
