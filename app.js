@@ -59,6 +59,151 @@ English Text: "${text}"`;
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
         }),
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceBtn = document.getElementById('voiceBtn');
+const voiceStatus = document.getElementById('voiceStatus');
+const voiceLang = document.getElementById('voiceLang');
+const transcriptBox = document.getElementById('transcriptBox');
+
+if (!SpeechRecognition) {
+  if (voiceStatus) voiceStatus.textContent = 'ဒီ Browser မှာ Speech Recognition မရပါ (Chrome ကို သုံးကြည့်ပါ)';
+  if (voiceBtn) voiceBtn.disabled = true;
+} else {
+  const recognition = new SpeechRecognition();
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let isListening = false;
+  let finalTranscript = '';
+
+  voiceBtn.addEventListener('click', () => {
+    const apiKey = localStorage.getItem('daily_app_gemini_key')?.trim();
+    if (!apiKey) {
+      voiceStatus.textContent = 'Translate Tab ထဲမှာ Gemini API Key အရင်ထည့်ပါ';
+      return;
+    }
+
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+
+    finalTranscript = '';
+    recognition.lang = voiceLang.value;
+    recognition.start();
+  });
+
+  recognition.onstart = () => {
+    isListening = true;
+    voiceBtn.textContent = '⏹️ ရပ်မည်';
+    voiceStatus.textContent = 'နားထောင်နေပါသည်... စပြောပါ';
+    transcriptBox.textContent = '';
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += text + ' ';
+      } else {
+        interim += text;
+      }
+    }
+    transcriptBox.textContent = (finalTranscript + interim).trim() || '...';
+  };
+
+  recognition.onerror = (event) => {
+    voiceStatus.textContent = `Voice Error: ${event.error}`;
+  };
+
+  recognition.onend = async () => {
+    isListening = false;
+    voiceBtn.textContent = '🎤 စပြောမည်';
+
+    const spokenText = finalTranscript.trim() || transcriptBox.textContent.trim();
+    if (!spokenText || spokenText === '...' || spokenText.startsWith('ပြောလိုက်တဲ့')) {
+      voiceStatus.textContent = 'အသံမဖမ်းမိပါ၊ ထပ်ပြောကြည့်ပါ';
+      return;
+    }
+
+    voiceStatus.textContent = 'AI က Category ခွဲခြားနေပါသည်...';
+    await routeVoiceCommand(spokenText);
+  };
+}
+
+async function routeVoiceCommand(spokenText) {
+  const apiKey = localStorage.getItem('daily_app_gemini_key')?.trim();
+  const prompt = `
+Classify the user's spoken input into one of three categories: "finance", "tasks", or "translate".
+Return ONLY valid JSON (no markdown, no extra text) matching this schema:
+{
+  "category": "finance" | "tasks" | "translate",
+  "finance": { "type": "income" | "outcome", "amount": number, "note": string },
+  "task": { "title": string },
+  "translateText": string
+}
+
+Rules:
+- If it mentions spending, expenses, income, money, or amounts -> "finance".
+- If it mentions reminders, things to do, schedules, or tasks -> "tasks".
+- If it is English text or asks what someone said in English / translation -> "translate" and put the English text in "translateText".
+
+User input: "${spokenText.replace(/"/g, '\\"')}"
+`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      }
+    );
+
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(rawText);
+
+    if (parsed.category === 'finance' && parsed.finance) {
+      // ကိုယ့် app.js ထဲက finance array နဲ့ render function အတိုင်း ချိတ်ပါ
+      const records = JSON.parse(localStorage.getItem('daily_app_finance') || '[]');
+      records.unshift({
+        id: Date.now(),
+        type: parsed.finance.type === 'income' ? 'income' : 'outcome',
+        amount: Number(parsed.finance.amount) || 0,
+        note: parsed.finance.note || spokenText,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem('daily_app_finance', JSON.stringify(records));
+      if (typeof renderFinance === 'function') renderFinance();
+      voiceStatus.textContent = `✅ Finance ထဲ ထည့်ပြီးပါပြီ (${parsed.finance.note || ''} - ${parsed.finance.amount || 0})`;
+    } else if (parsed.category === 'tasks' && parsed.task) {
+      const tasks = JSON.parse(localStorage.getItem('daily_app_tasks') || '[]');
+      tasks.unshift({
+        id: Date.now(),
+        title: parsed.task.title || spokenText,
+        done: false
+      });
+      localStorage.setItem('daily_app_tasks', JSON.stringify(tasks));
+      if (typeof renderTasks === 'function') renderTasks();
+      voiceStatus.textContent = `✅ Tasks ထဲ ထည့်ပြီးပါပြီ (${parsed.task.title || spokenText})`;
+    } else {
+      const engInput = document.getElementById('engText') || document.querySelector('#translate textarea');
+      const translateBtn = document.getElementById('translateBtn') || document.querySelector('#translate button');
+      if (engInput) engInput.value = parsed.translateText || spokenText;
+      if (translateBtn) translateBtn.click();
+      voiceStatus.textContent = '✅ Translate Tab မှာ ဘာသာပြန်ပေးနေပါသည်';
+    }
+  } catch (err) {
+    voiceStatus.textContent = `ခွဲခြားရာတွင် အမှားဖြစ်ပါသည်: ${err.message}`;
+  }
+}
       }
     );
 
