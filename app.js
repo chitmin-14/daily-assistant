@@ -51,7 +51,7 @@ Also provide:
 English Text: "${text}"`;
 
 const response = await fetch(
-  https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+  `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
   {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -61,12 +61,11 @@ const response = await fetch(
   }
 );
 
-        const VoiceRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VoiceRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 const voiceBtn = document.getElementById('voiceBtn');
 const voiceStatus = document.getElementById('voiceStatus');
 const voiceLang = document.getElementById('voiceLang');
 const transcriptBox = document.getElementById('transcriptBox');
-
 if (!VoiceRecognitionAPI) {
   if (voiceStatus) voiceStatus.textContent = 'ဒီ Browser မှာ Speech Recognition မရပါ (Chrome ကို သုံးကြည့်ပါ)';
   if (voiceBtn) voiceBtn.disabled = true;
