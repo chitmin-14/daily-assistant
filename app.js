@@ -205,3 +205,4 @@ function bindManualForms() {
       URL.revokeObjectURL(url);
     });
   }
+}
