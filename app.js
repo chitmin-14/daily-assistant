@@ -60,17 +60,17 @@ English Text: "${text}"`;
           contents: [{ parts: [{ text: prompt }] }],
         }),
 
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const VoiceRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 const voiceBtn = document.getElementById('voiceBtn');
 const voiceStatus = document.getElementById('voiceStatus');
 const voiceLang = document.getElementById('voiceLang');
 const transcriptBox = document.getElementById('transcriptBox');
 
-if (!SpeechRecognition) {
+if (!VoiceRecognitionAPI) {
   if (voiceStatus) voiceStatus.textContent = 'ဒီ Browser မှာ Speech Recognition မရပါ (Chrome ကို သုံးကြည့်ပါ)';
   if (voiceBtn) voiceBtn.disabled = true;
 } else {
-  const recognition = new SpeechRecognition();
+  const recognition = new VoiceRecognitionAPI();
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
